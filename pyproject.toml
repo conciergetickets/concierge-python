@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "conciergetickets"
+version = "0.1.0"
+description = "Official Python SDK for Concierge: Discord-native customer support (REST API, 208 tools, webhooks)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = ["httpx>=0.23,<1"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "respx>=0.20"]
+
+[project.urls]
+Homepage = "https://conciergetickets.net"
+Source = "https://github.com/conciergetickets/concierge-python"
+
+[tool.hatch.build.targets.wheel]
+packages = ["concierge"]
+
+[tool.hatch.build.targets.sdist]
+include = ["concierge", "scripts", "spec", "tests", "README.md", "LICENSE", "CHANGELOG.md"]

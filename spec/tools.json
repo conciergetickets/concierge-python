@@ -1,0 +1,4867 @@
+[
+ {
+  "name": "add_tag",
+  "description": "Add a tag to a ticket.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "tag": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 50,
+     "description": "The tag to add"
+    }
+   },
+   "required": [
+    "ticketId",
+    "tag"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "add_to_blacklist",
+  "description": "Add a user to the ticket blacklist. Idempotent — returns existing entry if already blacklisted.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    },
+    "reason": {
+     "description": "Optional reason for blacklisting",
+     "type": "string"
+    },
+    "expiresAt": {
+     "description": "Optional ISO 8601 expiration timestamp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "add_user_to_ticket",
+  "description": "Add a Discord user to a ticket channel/thread (grants view+send perms or thread membership).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "userId": {
+     "type": "string",
+     "description": "Discord user id to add"
+    }
+   },
+   "required": [
+    "ticketId",
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "analyze_ticket_sentiment",
+  "description": "Analyze the sentiment of a ticket's most recent customer messages. Persists result to ticket.aiSentiment.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to analyze"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "assign_ticket",
+  "description": "Assign a ticket to a human agent.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "agentUserId": {
+     "type": "string",
+     "description": "The Discord user ID of the agent to assign"
+    }
+   },
+   "required": [
+    "ticketId",
+    "agentUserId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "bootstrap_server",
+  "description": "Set up a basic Concierge configuration in one call. Creates a panel, default categories, and (optionally) deploys it. Idempotent — won't overwrite existing panels/categories with the same name. Use this for \"make me a basic support setup\" prompts. After running, fine-tune with update_panel_config.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "preset": {
+     "description": "Industry preset for sensible defaults. Default: generic",
+     "type": "string",
+     "enum": [
+      "gaming",
+      "saas",
+      "community",
+      "generic"
+     ]
+    },
+    "panelChannelId": {
+     "description": "Discord channel ID where the panel will be deployed. If omitted, panel is created but not deployed.",
+     "type": "string"
+    },
+    "supportRoleIds": {
+     "description": "Discord role IDs to grant agent access to tickets",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "deploy": {
+     "description": "Auto-deploy after setup if panelChannelId is provided. Default: true",
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "bulk_assign_tickets",
+  "description": "Reassign multiple tickets to a single agent at once.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketIds": {
+     "minItems": 1,
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "description": "Array of ticket IDs to reassign"
+    },
+    "agentUserId": {
+     "type": "string",
+     "description": "Discord user ID of the agent to assign to all tickets"
+    }
+   },
+   "required": [
+    "ticketIds",
+    "agentUserId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "bulk_close_tickets",
+  "description": "Close multiple tickets at once. Returns a summary of how many were closed and which failed.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketIds": {
+     "minItems": 1,
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "description": "Array of ticket IDs to close"
+    },
+    "reason": {
+     "description": "Optional close reason applied to all tickets",
+     "type": "string",
+     "maxLength": 1000
+    }
+   },
+   "required": [
+    "ticketIds"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "bulk_tag_tickets",
+  "description": "Add, remove, or replace tags on multiple tickets at once.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketIds": {
+     "minItems": 1,
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "description": "Array of ticket IDs to mutate"
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+     },
+     "description": "Tags to apply"
+    },
+    "operation": {
+     "type": "string",
+     "enum": [
+      "add",
+      "remove",
+      "replace"
+     ],
+     "description": "'add' merges, 'remove' subtracts, 'replace' overwrites"
+    }
+   },
+   "required": [
+    "ticketIds",
+    "tags",
+    "operation"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "cancel_follow_up",
+  "description": "Cancel (delete) a pending follow-up.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Follow-up id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "cancel_scheduled_response",
+  "description": "Cancel (delete) a pending scheduled response.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Scheduled response id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "claim_ticket",
+  "description": "Claim a ticket for a specific agent (assigns the agent and sets the ticket to IN_PROGRESS).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to claim"
+    },
+    "agentUserId": {
+     "type": "string",
+     "description": "The Discord user ID of the agent claiming the ticket"
+    }
+   },
+   "required": [
+    "ticketId",
+    "agentUserId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "close_ticket",
+  "description": "Close a ticket with an optional reason.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to close"
+    },
+    "reason": {
+     "description": "Reason for closing",
+     "type": "string",
+     "maxLength": 1000
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "complete_ticket",
+  "description": "Mark a ticket as COMPLETED with closedAt set to now. Use when the issue is fully resolved.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to complete"
+    },
+    "reason": {
+     "description": "Optional resolution reason",
+     "type": "string",
+     "maxLength": 1000
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_api_key",
+  "description": "Create a new API key for this guild. The full key value is returned once and cannot be retrieved again — store it securely.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Display name for the key (e.g., \"CI pipeline\")"
+    },
+    "scopes": {
+     "description": "Optional list of permission scopes (informational; not yet enforced)",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_automation",
+  "description": "Create a new automation rule.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Automation name"
+    },
+    "trigger": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Trigger config (JSON object)"
+    },
+    "conditions": {
+     "type": "array",
+     "items": {},
+     "description": "Array of condition objects"
+    },
+    "actions": {
+     "type": "array",
+     "items": {},
+     "description": "Array of action objects"
+    },
+    "enabled": {
+     "description": "Whether automation is enabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name",
+    "trigger",
+    "conditions",
+    "actions"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_button",
+  "description": "Create a new button config.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Button action identifier"
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Button label text"
+    },
+    "style": {
+     "description": "Button style (PRIMARY, SECONDARY, SUCCESS, DANGER, LINK)",
+     "type": "string"
+    },
+    "emoji": {
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "staffOnly": {
+     "type": "boolean"
+    },
+    "allowedRoleIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "disabledRoleIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "action",
+    "label"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_category",
+  "description": "Create a new ticket category.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Category name"
+    },
+    "description": {
+     "description": "Category description",
+     "type": "string"
+    },
+    "emoji": {
+     "description": "Category emoji",
+     "type": "string"
+    },
+    "position": {
+     "description": "Sort position",
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_customer_note",
+  "description": "Create a note attached to a customer (Discord user).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Note content"
+    },
+    "createdBy": {
+     "description": "Author user ID (defaults to mcp-agent)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "userId",
+    "content"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_follow_up",
+  "description": "Schedule a follow-up message to a ticket creator at a future time.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Ticket id"
+    },
+    "scheduledFor": {
+     "type": "string",
+     "description": "ISO 8601 datetime when follow-up should fire"
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Follow-up message text"
+    }
+   },
+   "required": [
+    "ticketId",
+    "scheduledFor",
+    "message"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_github_issue_from_ticket",
+  "description": "Create a NEW GitHub issue from a ticket. If title/body are omitted they are derived from the first message + full message log. Different from link_github_issue (which takes owner/name separately and always derives title).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "repo": {
+     "type": "string",
+     "description": "Repository in \"owner/name\" format (e.g. \"myorg/api\")"
+    },
+    "title": {
+     "description": "Override issue title (defaults to first ticket message snippet)",
+     "type": "string"
+    },
+    "body": {
+     "description": "Override issue body (defaults to a generated transcript-style body)",
+     "type": "string"
+    },
+    "githubUserId": {
+     "description": "Dashboard user whose GitHub OAuth token to use. Defaults to guild owner / any connected user.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "ticketId",
+    "repo"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_kb_article",
+  "description": "Create a new knowledge base article.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Article title"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Article content (markdown)"
+    },
+    "slug": {
+     "description": "URL slug",
+     "type": "string"
+    },
+    "tags": {
+     "description": "Tags",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "status": {
+     "description": "Status: published or draft",
+     "type": "string"
+    },
+    "sourceUrl": {
+     "description": "External source URL",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title",
+    "content"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_message_template",
+  "description": "Create a new message template (e.g., welcome, close, escalate embed).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Template type identifier (unique per guild)"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "content": {
+     "type": "string"
+    },
+    "embedTitle": {
+     "type": "string"
+    },
+    "embedDescription": {
+     "type": "string"
+    },
+    "embedColor": {
+     "type": "string"
+    },
+    "embedFields": {
+     "type": "array",
+     "items": {}
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_panel",
+  "description": "Create a new ticket panel. Returns the new panel object including its ID. After creating, use update_panel_config to set channelId, embedTitle, etc., then deploy_panel to post it to Discord.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Internal name for the panel (e.g., \"General Support\")"
+    },
+    "type": {
+     "description": "TICKET (top-level) or MINI (sub-option). Default: TICKET",
+     "type": "string",
+     "enum": [
+      "TICKET",
+      "MINI"
+     ]
+    },
+    "parentId": {
+     "description": "Parent panel ID (required if type=MINI)",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "initialFields": {
+     "description": "Optional partial config to apply on creation (e.g., { channelId, embedTitle, supportRoleIds })",
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {}
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_role_mapping",
+  "description": "Create a Discord role -> agent role mapping.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "discordRoleId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord role ID"
+    },
+    "agentRole": {
+     "description": "Agent role level",
+     "type": "string",
+     "enum": [
+      "AGENT",
+      "SENIOR",
+      "ADMIN"
+     ]
+    },
+    "autoAssign": {
+     "description": "Auto-assign agent record on role grant",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "discordRoleId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_scheduled_response",
+  "description": "Schedule a reply to a ticket to be sent at a future time.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Ticket id"
+    },
+    "scheduledFor": {
+     "type": "string",
+     "description": "ISO 8601 datetime when message should be sent"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Message content"
+    },
+    "internal": {
+     "description": "(unused) reserved for internal-note flag",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ticketId",
+    "scheduledFor",
+    "content"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_skill",
+  "description": "Create a new agent skill (used for skill-based routing).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Skill name"
+    },
+    "keywords": {
+     "description": "Keywords that match this skill",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "isDefault": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_tag",
+  "description": "Create a new ticket tag.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 50,
+     "description": "Tag name"
+    },
+    "color": {
+     "description": "Hex color, e.g. #5865F2",
+     "type": "string"
+    },
+    "emoji": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_team_invite",
+  "description": "Create an agent-role team invite for this guild. Returns the invite code that can be shared via /team/invite/<code> claim flow. MCP can ONLY create agent-role invites — manager/viewer invites must be created from the dashboard.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "role": {
+     "description": "Always \"agent\" — only agent invites are creatable via MCP",
+     "type": "string",
+     "const": "agent"
+    },
+    "expiresIn": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 168,
+     "description": "Hours until expiration (required, 1-168)"
+    },
+    "name": {
+     "description": "Display name for the invite",
+     "type": "string"
+    },
+    "email": {
+     "description": "Optional email of intended invitee",
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    }
+   },
+   "required": [
+    "expiresIn"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_template",
+  "description": "Create a new response template (canned reply).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Template name"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Template content"
+    },
+    "category": {
+     "description": "Category",
+     "type": "string"
+    },
+    "createdBy": {
+     "description": "Creator user ID",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "content"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_ticket_template",
+  "description": "Create a new ticket template (form fields bundle).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "Template name"
+    },
+    "description": {
+     "type": "string"
+    },
+    "fields": {
+     "description": "Array of form-field definitions",
+     "type": "array",
+     "items": {}
+    },
+    "panelId": {
+     "description": "Optional panel to associate with",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "create_webhook",
+  "description": "Create a new outbound webhook.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": "string",
+     "format": "uri",
+     "description": "Webhook target URL"
+    },
+    "events": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Event types to subscribe to"
+    },
+    "secret": {
+     "description": "Optional HMAC signing secret",
+     "type": "string"
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "url",
+    "events"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "deescalate_ticket",
+  "description": "De-escalate an ESCALATED ticket back to OPEN with MEDIUM priority. Posts a system message and fires audit log.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to de-escalate"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_all_tickets",
+  "description": "DESTRUCTIVE: Wipe ALL tickets, messages, activities, CSAT responses, and transcripts for this guild. Requires confirm=true to proceed.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "confirm": {
+     "type": "boolean",
+     "description": "Must be true to actually delete. Any other value is a no-op."
+    }
+   },
+   "required": [
+    "confirm"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_automation",
+  "description": "Delete an automation.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The automation ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_button",
+  "description": "Delete a button config.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The button action identifier"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_category",
+  "description": "Delete a ticket category.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The category ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_command_config",
+  "description": "Remove a per-command override (reverts to defaults).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Slash command name (without leading /)"
+    }
+   },
+   "required": [
+    "command"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_customer_note",
+  "description": "Delete a customer note.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The note ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_kb_article",
+  "description": "Delete a knowledge base article.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The article ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_message",
+  "description": "Delete a message in a guild channel. Intended for cleaning up bot-sent messages; will fail with a permissions error if the bot can't delete the target.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "channelId": {
+     "type": "string",
+     "description": "Channel containing the message"
+    },
+    "messageId": {
+     "type": "string",
+     "description": "Message ID to delete"
+    }
+   },
+   "required": [
+    "channelId",
+    "messageId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_message_template",
+  "description": "Delete a message template.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The message template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_panel",
+  "description": "Delete a ticket panel and any of its mini-panels. Destructive — confirm with the user before calling.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID to delete"
+    }
+   },
+   "required": [
+    "panelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_role_mapping",
+  "description": "Delete a role mapping.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The role mapping ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_skill",
+  "description": "Delete a skill.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The skill ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_tag",
+  "description": "Delete a ticket tag.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The tag ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_template",
+  "description": "Delete a response template.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_ticket",
+  "description": "DESTRUCTIVE: hard-delete a ticket and all its messages, activities, CSAT, and transcript. Also archives/deletes the Discord channel. Confirm with the user before calling.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket id to delete"
+    },
+    "confirm": {
+     "type": "boolean",
+     "const": true,
+     "description": "Pass true to confirm destructive action"
+    }
+   },
+   "required": [
+    "ticketId",
+    "confirm"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_ticket_template",
+  "description": "Delete a ticket template.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "delete_webhook",
+  "description": "Delete a webhook.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "deploy_panel",
+  "description": "Post (or re-post) a ticket panel to its configured Discord channel. The panel must have channelId set. Use this after creating/configuring a panel, or whenever embed/button settings change. Re-deploying replaces the previous panel message.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID to deploy"
+    }
+   },
+   "required": [
+    "panelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "detect_ticket_intent",
+  "description": "Classify a ticket's intent (billing, technical, account, feedback, bug_report, feature_request, general) based on the first customer message. Persists result to ticket.aiIntent.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to classify"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "disconnect_github_oauth",
+  "description": "Clear a dashboard user's GitHub OAuth tokens and connected profile fields. The target user must be the calling guild's owner, a TeamMember of the guild, or have an Agent record in the guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "description": "Dashboard user ID"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "disconnect_google_oauth",
+  "description": "Clear a dashboard user's Google OAuth tokens and connection flag. The target user must be the calling guild's owner, a TeamMember of the guild, or have an Agent record in the guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "description": "Dashboard user ID"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "disconnect_salesforce_oauth",
+  "description": "Disconnect Salesforce on a CRM integration record (clears apiKey/refreshToken/instanceUrl/tokenExpiresAt and disables the integration). DIVERGENCE: spec said userId but Salesforce tokens live on CRMIntegration, not DashboardUser, so this takes integrationId scoped to the current guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "integrationId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The CRMIntegration ID for the Salesforce integration to disconnect"
+    }
+   },
+   "required": [
+    "integrationId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "dm_transcript_to_customer",
+  "description": "DM the saved transcript link + embed to the ticket's customer.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "escalate_ticket",
+  "description": "Escalate a ticket to senior/admin agents.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to escalate"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "export_tickets_csv",
+  "description": "Export all tickets for the guild as CSV (up to 10,000 rows). Output is large — use sparingly. Pro/Enterprise only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "fire_webhook_event",
+  "description": "Manually emit a webhook event for debugging or replay. Will deliver to every enabled webhook subscribed to this event.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "event": {
+     "type": "string",
+     "enum": [
+      "ticket_created",
+      "ticket_closed",
+      "ticket_assigned",
+      "ticket_escalated",
+      "ticket_message",
+      "csat_received",
+      "agent_status_changed"
+     ],
+     "description": "Webhook event name"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Arbitrary payload object to include in the webhook body"
+    }
+   },
+   "required": [
+    "event",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "forward_ticket",
+  "description": "Forward (move) a ticket to a different panel within the same guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "targetPanelId": {
+     "type": "string",
+     "description": "The destination panel id"
+    }
+   },
+   "required": [
+    "ticketId",
+    "targetPanelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "generate_ticket_transcript",
+  "description": "Force-generate (and optionally post to the configured transcript channel) a transcript for a ticket. Returns a temp viewer link.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "postToChannel": {
+     "description": "If true, posts the transcript embed + HTML attachment to the configured transcript channel.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_agent_leaderboard",
+  "description": "Top agents in this guild ranked by tickets resolved + average CSAT in a recent time window.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Window size in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 365
+    },
+    "limit": {
+     "description": "Max agents to return (default 10)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_analytics_overview",
+  "description": "Full analytics overview for the guild — totals, by-day trends, first response time percentiles, SLA compliance, AI metrics, CSAT, repeat customer rate, age distribution, and more. Mirrors the dashboard /analytics endpoint.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Window in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 365
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_api_key_activity",
+  "description": "Get recent API requests made with this key (endpoint, method, status, latency).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "keyId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The API key ID"
+    },
+    "limit": {
+     "description": "Max activities to return (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "required": [
+    "keyId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_automation",
+  "description": "Get an automation by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The automation ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_billing_info",
+  "description": "Get billing/plan info for this guild — current plan tier, owner subscription state, renewal date, and live Stripe subscription status (active/past_due/canceled, current period end, cancel-at-period-end). Subscriptions are tied to the guild owner.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_blacklist_entry",
+  "description": "Get a single blacklist entry by Discord user ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_button",
+  "description": "Get a button config by action.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The button action identifier"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_category",
+  "description": "Get a ticket category by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The category ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_command_config",
+  "description": "Fetch the configuration for a specific slash command in this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Slash command name (without leading /)"
+    }
+   },
+   "required": [
+    "command"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_csat_response",
+  "description": "Get the CSAT response for a ticket by ticketId.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id to look up CSAT for"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_csat_summary",
+  "description": "Average CSAT rating, total responses, and 1-5 star distribution for the guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_customer",
+  "description": "Fetch a customer profile by Discord user ID, including aggregate stats (ticket count, CSAT avg, notes count, VIP status, blacklist status).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_follow_up",
+  "description": "Fetch a single follow-up by id.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Follow-up id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_github_integration",
+  "description": "Get the GitHub integration status for this guild — panels with GitHub Issues enabled, target repos, and whether the guild owner has a connected GitHub account that can authenticate issue creation. Includes a `ready` flag indicating if the integration is fully wired (panel configured + owner connected).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_guild_branding",
+  "description": "Fetch this guild’s branding (embed colors, logo, bot display name, footer, banner). Returns defaults when no row exists.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_guild_config",
+  "description": "Get guild configuration and settings.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_kb_article",
+  "description": "Get the full content of a knowledge base article.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "articleId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The article ID"
+    }
+   },
+   "required": [
+    "articleId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_message_template",
+  "description": "Get a message template by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The message template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_panel_config",
+  "description": "Get the full configuration for a ticket panel — every field including embed, routing, claim, AI, threads, SLA, CSAT, etc. Call list_panels first to find the panelId.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID"
+    }
+   },
+   "required": [
+    "panelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_peak_hours",
+  "description": "Get the peak-hours heatmap (7×24 grid of ticket creation counts by day-of-week × hour). Pro/Enterprise only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_scheduled_response",
+  "description": "Fetch a single scheduled response by id.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Scheduled response id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_schema",
+  "description": "Get the database schema (models, fields, types, defaults, enums). Call with no args to list all models, or pass model=\"TicketPanel\" to get full field info for a specific model. Use this to discover what fields are configurable before calling update_panel_config or update_guild_config.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "model": {
+     "description": "Optional model name (e.g., \"TicketPanel\", \"Guild\", \"Category\"). If omitted, returns a summary of all models.",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_skill",
+  "description": "Get a skill by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The skill ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_stats",
+  "description": "Basic ticket counts: total / open / closed / by-status / by-category. Optional date range.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "from": {
+     "description": "ISO timestamp — start of range",
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "to": {
+     "description": "ISO timestamp — end of range",
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_tag",
+  "description": "Get a ticket tag by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The tag ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_template",
+  "description": "Get a response template by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_ticket",
+  "description": "Get full ticket details including message history.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_ticket_message",
+  "description": "Fetch a single ticket message by id. Verifies the parent ticket belongs to this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "messageId": {
+     "type": "string",
+     "description": "The ticket message id"
+    }
+   },
+   "required": [
+    "messageId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_ticket_template",
+  "description": "Get a ticket template by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket template ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_training_stats",
+  "description": "Get training-data statistics for the guild: total conversations, avg messages per ticket, % with CSAT, % AI-handled, total messages, and date range. Mirrors the /api/training/stats endpoint.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_transcript",
+  "description": "Fetch the stored transcript for a ticket (messages, message count, duration). If none stored yet, generates and saves one.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_webhook",
+  "description": "Get a webhook by ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_webhook_stats",
+  "description": "Get aggregate delivery stats for a webhook: total, success rate, last24h, last delivery timestamp.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID"
+    }
+   },
+   "required": [
+    "webhookId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "import_kb_from_gitbook",
+  "description": "Crawl a GitBook URL (sitemap.xml or HTML link discovery) and bulk-import every page as a KB article. Caps at 100 pages. Skips duplicates by title.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "gitbookUrl": {
+     "type": "string",
+     "format": "uri",
+     "description": "Root URL of the GitBook to crawl"
+    },
+    "prefix": {
+     "description": "Optional title prefix prepended to every imported article (e.g. \"Docs:\")",
+     "type": "string"
+    }
+   },
+   "required": [
+    "gitbookUrl"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "is_ai_enabled",
+  "description": "Check whether AI features are available for this guild (requires PRO/ENTERPRISE plan and at least one provider API key configured).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "link_github_issue",
+  "description": "Create a GitHub issue from a ticket and link the issue URL back to the ticket. Requires the panel to have GitHub Issues enabled and a GitHub-connected dashboard user with access to the repo.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "repoOwner": {
+     "type": "string",
+     "description": "GitHub repo owner (user or org)"
+    },
+    "repoName": {
+     "type": "string",
+     "description": "GitHub repo name"
+    },
+    "githubUserId": {
+     "description": "Dashboard user id whose GitHub OAuth token should be used. If omitted, picks any guild owner with a token.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "ticketId",
+    "repoOwner",
+    "repoName"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_agents",
+  "description": "List all agents in this guild and their current status.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_api_keys",
+  "description": "List API keys for this guild. Key values are masked — only prefix + last 4 chars shown.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_automations",
+  "description": "List all automations for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "description": "Filter by enabled state",
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_blacklist",
+  "description": "List blacklisted users in the guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "reason": {
+     "description": "Filter by reason (case-insensitive contains)",
+     "type": "string"
+    },
+    "expired": {
+     "description": "If true, only expired entries; if false, only active entries",
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_buttons",
+  "description": "List button configs (per-action button customization) for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_categories",
+  "description": "List all ticket categories for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_command_configs",
+  "description": "List per-command configuration overrides for this guild (enabled flag, role allow/deny, channel allow/deny, staffOnly).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_crm_sync_logs",
+  "description": "List recent CRM sync events (status: success/partial/failed) for this guild. Optionally filter by integrationId.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "integrationId": {
+     "description": "Filter to a single CRM integration",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "take": {
+     "description": "Limit (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_csat_responses",
+  "description": "List CSAT response rows for the guild with cursor pagination. Includes basic ticket info.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "take": {
+     "description": "Page size (default 100, max 500)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500
+    },
+    "cursor": {
+     "description": "Pass last response id to fetch next page",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_customer_notes",
+  "description": "List customer notes, optionally filtered by user.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "description": "Filter by Discord user ID",
+     "type": "string"
+    },
+    "limit": {
+     "default": 50,
+     "type": "number",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "limit"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_discord_channels",
+  "description": "List all channels in the Discord server. Returns id, name, type, and parentId (category) for each. Use this to find channel IDs before configuring panels, log channels, transcript channels, etc.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "type": {
+     "description": "Filter by channel type. Default: all",
+     "type": "string",
+     "enum": [
+      "text",
+      "voice",
+      "category",
+      "announcement",
+      "forum",
+      "stage",
+      "all"
+     ]
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_discord_members",
+  "description": "Search Discord server members by username. Returns up to 50 matching members with id, username, displayName, and role IDs. Use this to find user IDs for role mappings or notes.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Username or display name to search for (case-insensitive substring match). Required to avoid huge responses."
+    },
+    "limit": {
+     "description": "Max results, 1-50. Default 20.",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_discord_roles",
+  "description": "List all roles in the Discord server. Returns id, name, color (hex), position, mentionable, and member count. Use this to find role IDs before setting supportRoleIds, escalationMentionRoleId, role mappings, etc.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_follow_ups",
+  "description": "List ticket follow-ups for this guild. Optionally filter by ticketId.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "description": "Filter to a single ticket",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_kb_articles",
+  "description": "List knowledge base articles (paginated).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "status": {
+     "description": "Filter by status (e.g., published, draft)",
+     "type": "string"
+    },
+    "limit": {
+     "default": 25,
+     "description": "Max articles to return",
+     "type": "number",
+     "minimum": 1,
+     "maximum": 100
+    },
+    "offset": {
+     "default": 0,
+     "description": "Pagination offset",
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "limit",
+    "offset"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_message_templates",
+  "description": "List message templates (system embed messages) for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_panels",
+  "description": "List all ticket panels in this guild. Returns id, name, type (TICKET/MINI), parentId, enabled, and channelId for each.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "type": {
+     "description": "Filter by type. Default: all",
+     "type": "string",
+     "enum": [
+      "TICKET",
+      "MINI",
+      "all"
+     ]
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_role_mappings",
+  "description": "List Discord role -> agent role mappings for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_sales_leads",
+  "description": "List sales onboarding conversations (leads) with status, category/offer, lead score, email, follow-up date and AI summary. Filter by status.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "status": {
+     "description": "Only this status",
+     "type": "string",
+     "enum": [
+      "QUEUED",
+      "ACTIVE",
+      "FOLLOW_UP",
+      "HANDOFF",
+      "CONVERTED",
+      "LOST"
+     ]
+    },
+    "limit": {
+     "description": "Max rows (default 25)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_scheduled_responses",
+  "description": "List scheduled responses (queued ticket replies). Optionally filter by ticketId.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "description": "Filter to a single ticket",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_skills",
+  "description": "List agent skills configured for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_tags",
+  "description": "List ticket tags configured for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_team_invites",
+  "description": "List all team invites for this guild (used + pending).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_team_members",
+  "description": "List dashboard team members for this guild (users with non-Discord-OAuth dashboard access via team invite).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_templates",
+  "description": "List response templates (canned replies) for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "category": {
+     "description": "Filter by category",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_ticket_activities",
+  "description": "List the activity timeline for a ticket (created, claimed, escalated, status_changed, etc.). Paginated by createdAt cursor.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Ticket id"
+    },
+    "take": {
+     "description": "Page size (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "cursor": {
+     "description": "Cursor: id of the last activity from the previous page",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_ticket_messages",
+  "description": "List messages for a ticket. Cursor-paginated. Optional filters by role and internal flag.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "take": {
+     "description": "Page size (default 100)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500
+    },
+    "cursor": {
+     "description": "Pass last message id to fetch next page",
+     "type": "string"
+    },
+    "role": {
+     "description": "Filter by message role",
+     "type": "string",
+     "enum": [
+      "CUSTOMER",
+      "AGENT",
+      "AI",
+      "SYSTEM"
+     ]
+    },
+    "includeInternal": {
+     "description": "Include internal notes (default true)",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_ticket_templates",
+  "description": "List ticket templates (form-field bundles) for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "description": "Filter by panel",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_tickets",
+  "description": "List tickets for this guild. Filter by status and limit results.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "status": {
+     "description": "Filter by ticket status",
+     "type": "string",
+     "enum": [
+      "OPEN",
+      "IN_PROGRESS",
+      "SNOOZED",
+      "WAITING_ON_CUSTOMER",
+      "WAITING_ON_AGENT",
+      "ESCALATED",
+      "MERGED",
+      "CLOSED"
+     ]
+    },
+    "limit": {
+     "default": 25,
+     "description": "Maximum number of tickets to return",
+     "type": "number",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "limit"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_transcripts",
+  "description": "List tickets that have a stored transcript. Returns id, ticket number/username, message count, duration, createdAt.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "limit": {
+     "description": "Max rows (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_webhook_deliveries",
+  "description": "List recent delivery attempts for a webhook (status code, latency, success, error).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID"
+    },
+    "limit": {
+     "description": "Max deliveries to return (default 20)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "webhookId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_webhooks",
+  "description": "List webhooks configured for this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "lock_ticket",
+  "description": "Lock a ticket — prevents further customer replies. Sets locked=true.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "merge_tickets",
+  "description": "Merge a source ticket into a target ticket. The source is marked MERGED and its messages are linked to the target.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "sourceTicketId": {
+     "type": "string",
+     "description": "Source ticket id (will be merged)"
+    },
+    "targetTicketId": {
+     "type": "string",
+     "description": "Target ticket id (receives the source)"
+    }
+   },
+   "required": [
+    "sourceTicketId",
+    "targetTicketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "post_announcement",
+  "description": "Post the same message (text and/or embed) to multiple channels in this guild. Useful for cross-channel announcements, status updates, or mass DM-by-channel. Returns { sent, failed: [{ channelId, error }] }. Capped at 25 channels and 1900 characters per call.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "channelIds": {
+     "minItems": 1,
+     "maxItems": 25,
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "List of target channel IDs in this guild (max 25)"
+    },
+    "content": {
+     "description": "Plain message text (max 1900 chars to leave room for @everyone prefix)",
+     "type": "string",
+     "maxLength": 1900
+    },
+    "embed": {
+     "description": "Optional embed: { title, description, color, image, thumbnail, footer }"
+    },
+    "mentionEveryone": {
+     "default": false,
+     "description": "If true, prefixes content with @everyone. Requires Guild.mcpAllowEveryone to be enabled.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "channelIds",
+    "mentionEveryone"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "pull_crm_data",
+  "description": "Pull contacts/records from the CRM into Concierge (inbound sync). Returns counts of records pulled.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "integrationId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The CRM integration ID"
+    }
+   },
+   "required": [
+    "integrationId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "query_audit_log",
+  "description": "Query the dashboard audit log. Filter by action substring, actor user ID, and/or time range.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "action": {
+     "description": "Substring match against the action field (case-insensitive)",
+     "type": "string"
+    },
+    "actorId": {
+     "description": "Filter by acting userId",
+     "type": "string"
+    },
+    "since": {
+     "description": "ISO timestamp — return events at or after this time",
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "until": {
+     "description": "ISO timestamp — return events at or before this time",
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "limit": {
+     "description": "Max events to return (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "react_to_message",
+  "description": "Add a reaction emoji to an existing message in a guild channel. Emoji can be a unicode emoji (e.g., \"✅\") or a custom emoji in \"name:id\" format.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "channelId": {
+     "type": "string",
+     "description": "Channel containing the message"
+    },
+    "messageId": {
+     "type": "string",
+     "description": "Target message ID"
+    },
+    "emoji": {
+     "type": "string",
+     "description": "Unicode emoji or custom emoji as \"name:id\""
+    }
+   },
+   "required": [
+    "channelId",
+    "messageId",
+    "emoji"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "redeliver_webhook",
+  "description": "Re-fire a previously-recorded webhook delivery using its original event + payload. Useful for retrying failed deliveries.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "deliveryId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The WebhookDelivery row ID to retry"
+    }
+   },
+   "required": [
+    "deliveryId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "regenerate_ai_response",
+  "description": "Re-run the AI auto-reply pipeline against a ticket. Uses the provided lastUserMessage if given, otherwise the most recent customer message in the ticket. Returns the AI result (whether replied, confidence, escalation, intent, actions taken).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to regenerate a response for"
+    },
+    "lastUserMessage": {
+     "description": "Optional override for the customer message text",
+     "type": "string",
+     "maxLength": 8000
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "remove_from_blacklist",
+  "description": "Remove a user from the ticket blacklist by Discord user ID.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "remove_team_member",
+  "description": "Remove a team member from this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "memberId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "TeamMember id"
+    }
+   },
+   "required": [
+    "memberId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "remove_user_from_ticket",
+  "description": "Remove a Discord user from a ticket channel/thread.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "userId": {
+     "type": "string",
+     "description": "Discord user id to remove"
+    }
+   },
+   "required": [
+    "ticketId",
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "reopen_ticket",
+  "description": "Reopen a CLOSED or COMPLETED ticket. Sets status to OPEN and clears closedAt.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to reopen"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "reply_to_ticket",
+  "description": "Send a message in a ticket thread. Can be a public reply or an internal note.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to reply to"
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000,
+     "description": "The message content (Discord cap: 2000 chars)"
+    },
+    "internal": {
+     "default": false,
+     "description": "If true, this is an internal note not visible to the customer",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ticketId",
+    "message",
+    "internal"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "revoke_api_key",
+  "description": "Permanently delete an API key. The key will immediately stop working.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "keyId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The API key ID to revoke"
+    }
+   },
+   "required": [
+    "keyId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "revoke_team_invite",
+  "description": "Revoke (delete) an unused team invite by id.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "inviteId": {
+     "type": "string",
+     "description": "The team invite id"
+    }
+   },
+   "required": [
+    "inviteId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_age_warning_now",
+  "description": "Trigger a one-shot run of the age-warning job (warns on tickets older than the configured threshold). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_auto_close_now",
+  "description": "Trigger one-shot runs of BOTH the auto-close job (closes inactive tickets) and the auto-close-warning job (warns before closing). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_csat_reminder_now",
+  "description": "Trigger a one-shot run of the CSAT reminder job (re-DMs unanswered CSAT surveys). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_escalation_check_now",
+  "description": "Trigger a one-shot run of the escalation checker (auto-escalates tickets that breach configured response/resolution rules). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_inactivity_nudge_now",
+  "description": "Trigger a one-shot run of the inactivity nudge job (DMs customers on stalled tickets). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_sla_scan_now",
+  "description": "Trigger a one-shot run of the SLA breach checker (normally runs every 5 min). Scans this guild only and flags breached tickets.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "run_stale_ticket_close_now",
+  "description": "Trigger a one-shot run of the stale-ticket-closer job (closes tickets that have been idle past their configured threshold). Scoped to this guild only.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "save_transcript",
+  "description": "Force-save a transcript snapshot of the ticket's messages to the Transcript table (subject to plan storage quota).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "search_kb",
+  "description": "Search the knowledge base for articles matching a query.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500,
+     "description": "Search query"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "search_tickets",
+  "description": "Advanced ticket search across content, username, AI summary, and tags. Combinable with status, priority, agent, user, tag, and date range filters.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "query": {
+     "description": "Free-text query (matches username, message content, AI summary, ticket number)",
+     "type": "string"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "OPEN",
+      "IN_PROGRESS",
+      "SNOOZED",
+      "WAITING_ON_CUSTOMER",
+      "WAITING_ON_AGENT",
+      "ESCALATED",
+      "MERGED",
+      "CLOSED",
+      "COMPLETED"
+     ]
+    },
+    "priority": {
+     "type": "string",
+     "enum": [
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "URGENT"
+     ]
+    },
+    "agentId": {
+     "description": "Filter by Agent.id",
+     "type": "string"
+    },
+    "userId": {
+     "description": "Filter by Discord user id (customer)",
+     "type": "string"
+    },
+    "tags": {
+     "description": "Tickets that have ALL of these tags",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "dateFrom": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "dateTo": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "take": {
+     "description": "Page size (default 50)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "cursor": {
+     "description": "Last ticket id from previous page",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "send_channel_message",
+  "description": "Send a message to a Discord channel in this guild. Supports plain content, an embed (title/description/color/image/thumbnail/footer), and optional component arrays. Returns { messageId, channelId }.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "channelId": {
+     "type": "string",
+     "description": "Target Discord channel ID (must be in this guild)"
+    },
+    "content": {
+     "description": "Plain message text (Discord cap: 2000 chars)",
+     "type": "string",
+     "maxLength": 2000
+    },
+    "embed": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "description": {
+       "type": "string"
+      },
+      "color": {
+       "description": "Hex string like \"#5865F2\" or integer",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        }
+       ]
+      },
+      "image": {
+       "type": "string",
+       "format": "uri"
+      },
+      "thumbnail": {
+       "type": "string",
+       "format": "uri"
+      },
+      "footer": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    "components": {
+     "description": "Pre-built component rows (action rows). Optional.",
+     "type": "array",
+     "items": {}
+    }
+   },
+   "required": [
+    "channelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "send_csat_survey",
+  "description": "Manually trigger a CSAT survey DM to the ticket's customer. Falls back to posting in the ticket channel if DMs are disabled.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "send_dm",
+  "description": "DM a Discord user. The user must share this guild with the bot and have DMs from server members enabled. Returns { messageId, userId }, or a clear error if DMs are disabled.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "description": "Target Discord user ID"
+    },
+    "content": {
+     "description": "Plain DM text (Discord cap: 2000 chars)",
+     "type": "string",
+     "maxLength": 2000
+    },
+    "embed": {
+     "description": "Optional embed: { title, description, color, image, thumbnail, footer }"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_agent_schedule",
+  "description": "Set the working hours schedule for an agent. Pass an object keyed by day-of-week with [startHour, endHour] tuples, e.g. { mon: [9, 17], tue: [9, 17], wed: [9, 17] }. Used by scheduling features to avoid routing during off-hours.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "agentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Agent record ID (not Discord userId)"
+    },
+    "schedule": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Schedule object — day keys map to availability windows (free-form JSON, typically { mon: [9,17], ... })"
+    }
+   },
+   "required": [
+    "agentId",
+    "schedule"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_agent_skills",
+  "description": "Replace an agent's skill tags. Used by SKILL_BASED routing to match tickets against agent expertise. Pass the full list — this is a replace, not an append.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "agentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Agent record ID (not Discord userId)"
+    },
+    "skills": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Replacement skills array (e.g., [\"billing\", \"refunds\", \"spanish\"])"
+    }
+   },
+   "required": [
+    "agentId",
+    "skills"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_agent_status",
+  "description": "Set an agent's availability status. ONLINE/BUSY/AWAY/OFFLINE control whether the routing engine considers the agent for new ticket assignment.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "agentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Agent record ID (not Discord userId)"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "ONLINE",
+      "BUSY",
+      "AWAY",
+      "OFFLINE"
+     ],
+     "description": "New availability status"
+    }
+   },
+   "required": [
+    "agentId",
+    "status"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_agent_workload",
+  "description": "Set the maximum concurrent ticket capacity for an agent. Used by routing strategies (LEAST_BUSY, etc.) to balance load.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "agentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Agent record ID (not Discord userId)"
+    },
+    "workloadCap": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991,
+     "description": "Max concurrent open tickets the agent can hold"
+    }
+   },
+   "required": [
+    "agentId",
+    "workloadCap"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_command_config",
+  "description": "Upsert per-command configuration (enabled, staffOnly, role/channel allow/deny lists). Creates the row if missing.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Slash command name (without leading /)"
+    },
+    "enabled": {
+     "description": "Whether the command is enabled",
+     "type": "boolean"
+    },
+    "staffOnly": {
+     "description": "Restrict to staff (agents/managers)",
+     "type": "boolean"
+    },
+    "allowedRoleIds": {
+     "description": "Role IDs that can invoke",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "deniedRoleIds": {
+     "description": "Role IDs that are blocked",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "allowedChannelIds": {
+     "description": "Channels where command is allowed",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "disabledChannelIds": {
+     "description": "Channels where command is blocked",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "command"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_customer_vip",
+  "description": "Mark or unmark a customer as VIP. Updates all tickets for this user in the guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    },
+    "isVip": {
+     "type": "boolean",
+     "description": "VIP status to set"
+    }
+   },
+   "required": [
+    "userId",
+    "isVip"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_discovery_listing",
+  "description": "Update the discovery directory listing for this guild (enabled, slug, description, tags, invite, banner).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "description": "Show in discovery directory",
+     "type": "boolean"
+    },
+    "slug": {
+     "description": "Unique URL slug",
+     "type": "string"
+    },
+    "description": {
+     "description": "Public-facing description",
+     "type": "string"
+    },
+    "tags": {
+     "description": "Discovery tags",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "inviteCode": {
+     "description": "Discord invite code (without the discord.gg/ prefix)",
+     "type": "string"
+    },
+    "banner": {
+     "description": "Banner image URL",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_priority",
+  "description": "Set the priority of a ticket.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "priority": {
+     "type": "string",
+     "enum": [
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "URGENT"
+     ],
+     "description": "The priority level"
+    }
+   },
+   "required": [
+    "ticketId",
+    "priority"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_service_hours",
+  "description": "Set service/open hours for a panel. Pass a per-day object {mon:[9,17], tue:[9,17], ...} where each value is [openHour, closeHour] in 24h format. Hours can be fractional (e.g. 9.5 = 9:30). Days omitted are treated as closed. Sets scheduleEnabled=true.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "description": "The panel id"
+    },
+    "hours": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {
+      "minItems": 2,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "description": "Object: { mon: [9,17], tue: [9,17], ... }. Day keys: sun, mon, tue, wed, thu, fri, sat"
+    },
+    "timezone": {
+     "description": "IANA timezone (default UTC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "panelId",
+    "hours"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "set_ticket_difficulty",
+  "description": "Set the agent difficulty rating for a ticket (1-5).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    },
+    "rating": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5,
+     "description": "Difficulty rating 1 (easy) to 5 (very hard)"
+    }
+   },
+   "required": [
+    "ticketId",
+    "rating"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "snooze_ticket",
+  "description": "Snooze a ticket until a future ISO timestamp. Status is set to SNOOZED.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to snooze"
+    },
+    "untilISO": {
+     "type": "string",
+     "description": "ISO 8601 timestamp when the ticket should wake up. Must be in the future."
+    },
+    "reason": {
+     "description": "Optional snooze reason",
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "ticketId",
+    "untilISO"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "split_ticket",
+  "description": "Split a ticket — creates a new ticket from the source, optionally moving messages from a given message id onward into the new ticket.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "sourceTicketId": {
+     "type": "string",
+     "description": "The source ticket id"
+    },
+    "fromMessageId": {
+     "description": "Optional: split from this message onward (all later messages move to new ticket)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "sourceTicketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "start_custom_bot",
+  "description": "Enable the custom (white-label) bot for this guild. Sets customBotEnabled=true and spawns the satellite client. Requires customBotToken to be configured first.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "stop_custom_bot",
+  "description": "Disable the custom (white-label) bot for this guild. Sets customBotEnabled=false and kills the satellite client.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "submit_csat_response",
+  "description": "Record a CSAT rating (1-5) and optional feedback for a ticket on behalf of the customer.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    },
+    "rating": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5,
+     "description": "Rating from 1 (worst) to 5 (best)"
+    },
+    "feedback": {
+     "description": "Optional free-text feedback",
+     "type": "string",
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "ticketId",
+    "rating"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "suggest_reply",
+  "description": "Generate an AI-suggested next reply for an agent based on the ticket conversation. Returns the suggestion only — does NOT post it to the ticket.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to suggest a reply for"
+    },
+    "contextHint": {
+     "description": "Optional extra context to nudge the suggestion (treated as KB context)",
+     "type": "string",
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "summarize_ticket",
+  "description": "Generate an AI summary of a ticket conversation. Persists the result to ticket.aiSummary and returns the summary text.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to summarize"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "sync_customer_to_crm",
+  "description": "Push a single customer/contact record to every enabled CRM integration on this guild.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customerData": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "discordId": {
+       "type": "string"
+      },
+      "email": {
+       "type": "string"
+      },
+      "ticketCount": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "name",
+      "discordId"
+     ],
+     "additionalProperties": false,
+     "description": "Customer payload"
+    }
+   },
+   "required": [
+    "customerData"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "sync_roles_to_agents",
+  "description": "Re-evaluate role mappings and create/update Agent records for one user (if userId given) or every member of the guild. Honours auto-assign role mappings.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "description": "Discord user ID to sync. Omit to sync every member of the guild.",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "sync_ticket_to_crm",
+  "description": "Force-sync a single ticket to every enabled CRM integration. Will UPDATE if the ticket already has an externalId, otherwise CREATE.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "test_crm_integration",
+  "description": "Test connectivity + auth for a CRM integration. Returns success or error details.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "integrationId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The CRM integration ID"
+    }
+   },
+   "required": [
+    "integrationId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "test_webhook",
+  "description": "Fire a test event to a configured webhook and return the HTTP status, response time, and any error.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "webhookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID to test"
+    }
+   },
+   "required": [
+    "webhookId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "toggle_ticket_ai",
+  "description": "Toggle the aiPaused flag on a ticket. When paused, the AI will not auto-reply.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to toggle AI on/off"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "transfer_ticket",
+  "description": "Transfer a ticket to a different agent (reassign).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to transfer"
+    },
+    "targetAgentUserId": {
+     "type": "string",
+     "description": "Discord user ID of the agent receiving the ticket"
+    }
+   },
+   "required": [
+    "ticketId",
+    "targetAgentUserId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "translate_text",
+  "description": "Translate text to a target language using the guild's configured AI provider. Returns null if the text is already in the target language or translation is unavailable.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000,
+     "description": "Text to translate"
+    },
+    "targetLang": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 64,
+     "description": "Target language (e.g. \"Spanish\", \"fr\", \"Japanese\")"
+    }
+   },
+   "required": [
+    "text",
+    "targetLang"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "trigger_crm_sync",
+  "description": "Push recent tickets from Concierge to the CRM (outbound sync). Returns count of records synced.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "integrationId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The CRM integration ID"
+    }
+   },
+   "required": [
+    "integrationId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "unclaim_ticket",
+  "description": "Unclaim a ticket (clear the assigned agent).",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to unclaim"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "unlock_ticket",
+  "description": "Unlock a previously locked ticket. Sets locked=false.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "description": "The ticket id"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "unsnooze_ticket",
+  "description": "Unsnooze a ticket — clears snoozedUntil and sets status to OPEN.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to unsnooze"
+    }
+   },
+   "required": [
+    "ticketId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_all_panel_messages",
+  "description": "Re-render EVERY deployed instance of a panel across all channels (edits each Discord message in place). Different from update_panel_message which only refreshes one. Returns counts of updated/failed.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID whose deployed copies should all be refreshed"
+    }
+   },
+   "required": [
+    "panelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_automation",
+  "description": "Update an automation. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The automation ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_blacklist_entry",
+  "description": "Update reason or expiresAt for a blacklist entry.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Discord user ID"
+    },
+    "reason": {
+     "description": "New reason (pass null to clear)",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "expiresAt": {
+     "description": "New ISO 8601 expiration (pass null to clear)",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_button",
+  "description": "Update a button config. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The button action identifier"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "action",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_category",
+  "description": "Update a ticket category. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The category ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_customer_note",
+  "description": "Update a customer note. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The note ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_follow_up",
+  "description": "Update sendAt or message of a pending follow-up. Fails if already sent.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Follow-up id"
+    },
+    "scheduledFor": {
+     "description": "New ISO 8601 sendAt time",
+     "type": "string"
+    },
+    "message": {
+     "description": "New message text",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_guild_branding",
+  "description": "Upsert this guild’s branding (embedColor, accentColor, logoUrl, botDisplayName, footerText, thumbnailUrl, avatarUrl, bannerUrl). Pass any subset in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Partial GuildBranding fields"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_guild_config",
+  "description": "Update server-wide guild configuration (language, AI provider keys, AI channel settings, custom bot, GitHub integration, etc.). Call get_schema with model=\"Guild\" first to see all available fields. Forbidden fields (id, ownerId, timestamps) are filtered out.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Partial object of guild fields to update (e.g., { language: \"es\", aiChannelsEnabled: true, openaiApiKey: \"sk-...\" })"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_kb_article",
+  "description": "Update a knowledge base article. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The article ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_message_template",
+  "description": "Update a message template. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The message template ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_panel_config",
+  "description": "Update any configuration fields on a ticket panel. Pass a partial object with the fields you want to change — all 80+ TicketPanel fields are writable (embed*, routing*, claim*, ai*, dm*, csat*, transcript*, sla*, escalation*, threadName*, etc.). Call get_schema with model=\"TicketPanel\" first to see all available fields. Forbidden fields (id, guildId, timestamps) are filtered out automatically.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID to update"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Partial object of fields to update (e.g., { embedTitle: \"Support\", csatOnClose: false, slaTargetMinutes: { LOW: 60 } })"
+    }
+   },
+   "required": [
+    "panelId",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_panel_message",
+  "description": "Re-render an already-deployed panel embed in place (edit the existing Discord message). Falls back to a fresh deploy if the panel was never deployed. Use this after editing embed fields without changing the channel.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "panelId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The panel ID whose live message should be refreshed"
+    }
+   },
+   "required": [
+    "panelId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_role_mapping",
+  "description": "Update a role mapping. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The role mapping ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_scheduled_response",
+  "description": "Update sendAt or content of a pending scheduled response. Fails if already sent.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "Scheduled response id"
+    },
+    "scheduledFor": {
+     "description": "New ISO 8601 sendAt time",
+     "type": "string"
+    },
+    "content": {
+     "description": "New message content",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_skill",
+  "description": "Update a skill. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The skill ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_tag",
+  "description": "Update a ticket tag. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The tag ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_team_member",
+  "description": "Update a team member’s role.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "memberId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "TeamMember id"
+    },
+    "role": {
+     "description": "New role (e.g. agent, manager, viewer)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "memberId"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_template",
+  "description": "Update a response template. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The template ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_ticket",
+  "description": "Update a ticket (status, priority, agentId, categoryId, tags, snoozedUntil, locked, mergedIntoId, splitFromId, closedAt, AI fields). Calls ticketService.updateTicket which handles reopen logic, channel renames, customer access restoration, CRM sync, and audit logs as side effects.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ticketId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket ID to update"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update — any subset of: status, priority, agentId, categoryId, tags, snoozedUntil, locked, mergedIntoId, splitFromId, closedAt, aiSummary, aiSentiment, aiIntent, aiConfidence, aiHandled, aiResponseCount, aiPaused"
+    }
+   },
+   "required": [
+    "ticketId",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_ticket_template",
+  "description": "Update a ticket template. Pass any subset of fields in `data`.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The ticket template ID"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Fields to update"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_webhook",
+  "description": "Update a webhook. Only the explicitly listed fields are accepted; everything else is ignored.",
+  "inputSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+     "description": "The webhook ID"
+    },
+    "url": {
+     "description": "Delivery URL (must be absolute http/https)",
+     "type": "string",
+     "format": "uri"
+    },
+    "events": {
+     "description": "Subscribed webhook events",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "ticket_created",
+       "ticket_closed",
+       "ticket_assigned",
+       "ticket_escalated",
+       "ticket_message",
+       "csat_received",
+       "agent_status_changed"
+      ]
+     }
+    },
+    "secret": {
+     "description": "HMAC signing secret",
+     "type": "string"
+    },
+    "enabled": {
+     "description": "Whether the webhook is enabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  }
+ }
+]
