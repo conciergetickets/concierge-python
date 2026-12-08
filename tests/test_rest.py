@@ -143,3 +143,41 @@ def test_csat_summary(client):
     route = respx.get(f"{EXT}/csat").mock(return_value=httpx.Response(200, json=body))
     assert client.csat.summary() == body
     assert not route.calls.last.request.url.params
+
+
+@respx.mock
+def test_account_token_dashboard_routes(monkeypatch):
+    monkeypatch.delenv("CONCIERGE_GUILD_ID", raising=False)
+    monkeypatch.setenv("CONCIERGE_ACCOUNT_TOKEN", "cpat_x")
+    c = Concierge(base_url=BASE)
+    me = respx.get(f"{BASE}/api/v1/auth/me").mock(return_value=httpx.Response(200, json={"id": "u"}))
+    create = respx.post(f"{BASE}/api/v1/auth/tokens").mock(return_value=httpx.Response(201, json={"id": "k1", "token": "cpat_new"}))
+    respx.delete(f"{BASE}/api/v1/auth/tokens/k1").mock(return_value=httpx.Response(204))
+    panels = respx.get(f"{BASE}/api/v1/guilds/9/panels").mock(return_value=httpx.Response(200, json=[]))
+    patch = respx.patch(f"{BASE}/api/v1/guilds/9/panels/p1").mock(return_value=httpx.Response(200, json={}))
+    assert c.account.me() == {"id": "u"}
+    assert me.calls.last.request.headers["authorization"] == "Bearer cpat_x"
+    assert c.account.tokens.create("ci")["token"] == "cpat_new"
+    assert json.loads(create.calls.last.request.content) == {"name": "ci"}
+    assert c.account.tokens.revoke("k1") is None
+    assert c.account.request("get", "/guilds/9/panels", params={"a": 1}) == []
+    assert dict(panels.calls.last.request.url.params) == {"a": "1"}
+    c.account.guild("9").request("PATCH", "/panels/p1", {"x": 1})
+    assert json.loads(patch.calls.last.request.content) == {"x": 1}
+    with pytest.raises(concierge.ConciergeError, match="guild_id"):
+        c.account.guild()
+
+
+def test_account_token_required(monkeypatch):
+    monkeypatch.delenv("CONCIERGE_ACCOUNT_TOKEN", raising=False)
+    with pytest.raises(concierge.ConciergeError, match="account_token"):
+        Concierge("conc_x", guild_id="g1", base_url=BASE).account.me()
+
+
+@respx.mock
+def test_async_account_me(monkeypatch):
+    respx.get(f"{BASE}/api/v1/auth/me").mock(return_value=httpx.Response(200, json={"id": "u"}))
+    async def go():
+        async with AsyncConcierge(account_token="cpat_x", base_url=BASE) as c:
+            return await c.account.me()
+    assert asyncio.run(go()) == {"id": "u"}

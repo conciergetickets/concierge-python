@@ -11,6 +11,21 @@ pip install conciergetickets
 
 Python 3.9+. The only dependency is `httpx`.
 
+
+## Account token (full account access)
+
+An account token (`cpat_...`) acts as you on every dashboard route across all servers you manage. It is only used by `client.account`; never for the `/ext` REST API.
+
+```python
+client = Concierge(account_token="cpat_...", guild_id="123")  # or CONCIERGE_ACCOUNT_TOKEN
+client.account.me()
+client.account.guilds()
+new = client.account.tokens.create("ci")         # new["token"] is shown once
+client.account.tokens.revoke(new["id"])
+client.account.request("GET", "/guilds/123/panels")   # any /api/v1 dashboard route
+client.account.guild().request("PATCH", "/panels/p1", {"name": "Support"})
+```
+
 ## Authentication
 
 There are two kinds of key:

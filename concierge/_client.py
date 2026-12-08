@@ -95,10 +95,11 @@ def _session_expired(response: httpx.Response) -> bool:
 
 class _Base:
     def __init__(self, api_key: Optional[str] = None, *, mcp_key: Optional[str] = None,
-                 guild_id: Optional[str] = None, base_url: Optional[str] = None,
+                 account_token: Optional[str] = None, guild_id: Optional[str] = None, base_url: Optional[str] = None,
                  timeout: float = 30.0, max_retries: int = 2):
         self.api_key = api_key or os.environ.get("CONCIERGE_API_KEY")
         self.mcp_key = mcp_key or os.environ.get("CONCIERGE_MCP_KEY")
+        self.account_token = account_token or os.environ.get("CONCIERGE_ACCOUNT_TOKEN")
         self.guild_id = guild_id or os.environ.get("CONCIERGE_GUILD_ID")
         self.base_url = (base_url or os.environ.get("CONCIERGE_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
         self.timeout = timeout
@@ -111,6 +112,7 @@ class _Base:
         self.transcripts = Transcripts(self)
         self.analytics = Analytics(self)
         self.csat = Csat(self)
+        self.account = Account(self)
 
     def _guild(self) -> str:
         if not self.guild_id:
@@ -122,6 +124,12 @@ class _Base:
             raise ConciergeError("api_key is required (pass api_key= or set CONCIERGE_API_KEY)")
         return (f"{self.base_url}/api/v1/ext/{self._guild()}{path}",
                 {"Authorization": f"Bearer {self.api_key}", "User-Agent": USER_AGENT, "Accept": "application/json"})
+
+    def _dashboard_args(self, path: str) -> Tuple[str, Dict[str, str]]:
+        if not self.account_token:
+            raise ConciergeError("account_token is required for account calls (pass account_token= or set CONCIERGE_ACCOUNT_TOKEN)")
+        return (f"{self.base_url}/api/v1/{path.lstrip('/')}",
+                {"Authorization": f"Bearer {self.account_token}", "User-Agent": USER_AGENT, "Accept": "application/json"})
 
     def _mcp_args(self, session: Optional[str]) -> Tuple[str, Dict[str, str]]:
         if not self.mcp_key:
@@ -155,8 +163,9 @@ class Concierge(_Base):
             time.sleep(_retry_delay(attempt, response))
         raise AssertionError("unreachable")
 
-    def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, json: Any = None) -> Any:
-        url, headers = self._rest_args(path)
+    def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, json: Any = None,
+                       dashboard: bool = False) -> Any:
+        url, headers = (self._dashboard_args if dashboard else self._rest_args)(path)
         response = self._send(method, url, headers, params=_clean(params or {}), json=json)
         _raise_for(response)
         return None if response.status_code == 204 else _body(response)
@@ -193,8 +202,9 @@ class AsyncConcierge(_Base):
             await asyncio.sleep(_retry_delay(attempt, response))
         raise AssertionError("unreachable")
 
-    async def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, json: Any = None) -> Any:
-        url, headers = self._rest_args(path)
+    async def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, json: Any = None,
+                       dashboard: bool = False) -> Any:
+        url, headers = (self._dashboard_args if dashboard else self._rest_args)(path)
         response = await self._send(method, url, headers, params=_clean(params or {}), json=json)
         _raise_for(response)
         return None if response.status_code == 204 else _body(response)
@@ -428,3 +438,49 @@ class Csat(_Resource):
 
     def responses(self, *, limit: Optional[int] = None, min_rating: Optional[int] = None) -> List[CSATResponse]:
         return self._req("GET", "/csat/responses", {"limit": limit, "minRating": min_rating})
+
+
+class _Dashboard(_Resource):
+    def request(self, method: str, path: str, json: Any = None, params: Optional[Dict[str, Any]] = None) -> Any:
+        """Any dashboard route with the account token; path is relative to /api/v1 (e.g. "/guilds/123/panels")."""
+        return self._c._request(method.upper(), path, params, json, dashboard=True)  # type: ignore[attr-defined]
+
+
+class _GuildScope(_Dashboard):
+    def __init__(self, client: _Base, guild_id: str):
+        super().__init__(client)
+        self._gid = guild_id
+
+    def request(self, method: str, path: str, json: Any = None, params: Optional[Dict[str, Any]] = None) -> Any:
+        """Path relative to /api/v1/guilds/{guild_id} (e.g. "/panels")."""
+        return super().request(method, f"/guilds/{self._gid}/{path.lstrip('/')}", json, params)
+
+
+class AccountTokens(_Dashboard):
+    def list(self) -> List[Dict[str, Any]]:
+        return self.request("GET", "/auth/tokens")
+
+    def create(self, name: str) -> Dict[str, Any]:
+        """Returns {id, name, token, prefix, createdAt}; the token is shown only once."""
+        return self.request("POST", "/auth/tokens", {"name": name})
+
+    def revoke(self, token_id: str) -> None:
+        return self.request("DELETE", f"/auth/tokens/{token_id}")
+
+
+class Account(_Dashboard):
+    """Account token (cpat_) access: acts as the dashboard user on every dashboard route."""
+
+    def __init__(self, client: _Base):
+        super().__init__(client)
+        self.tokens = AccountTokens(client)
+
+    def me(self) -> Dict[str, Any]:
+        return self.request("GET", "/auth/me")
+
+    def guilds(self) -> List[Dict[str, Any]]:
+        return self.request("GET", "/auth/guilds")
+
+    def guild(self, guild_id: Optional[str] = None) -> _GuildScope:
+        """Guild-scoped requests; defaults to the client's guild_id."""
+        return _GuildScope(self._c, guild_id or self._c._guild())
